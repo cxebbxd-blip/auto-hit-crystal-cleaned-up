@@ -5,7 +5,7 @@ A client-side Fabric mod for Minecraft Java Edition 26.3. **Auto Hit Crystal** s
 ## Installation
 
 1. Install Java 25 and Fabric Loader 0.20.1 or later for Minecraft 26.3.
-2. Close Minecraft. Replace any earlier copy of the mod in your instance’s `mods` folder with `auto-hit-crystal-2.0.3+mc26.3.jar` from the [latest release](https://github.com/cxebbxd-blip/auto-hit-crystal-cleaned-up/releases/latest).
+2. Close Minecraft. Replace any earlier copy of the mod in your instance’s `mods` folder with `auto-hit-crystal-2.0.4+mc26.3.jar` from the [latest release](https://github.com/cxebbxd-blip/auto-hit-crystal-cleaned-up/releases/latest).
 3. For in-game settings, install Mod Menu 21.0.2 and its Fabric API dependencies. Open **Mods → Auto Hit Crystal → Configure**. The gameplay modules work without Mod Menu.
 
 ## Using the modules
@@ -31,4 +31,4 @@ Settings are saved in `config/autohitcrystal.properties`. On upgrade, the mod re
 
 ## Building from source
 
-Use a Java 25 JDK and run `./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows. The installable JAR is `build/libs/auto-hit-crystal-2.0.3+mc26.3.jar`.
+Use a Java 25 JDK and run `./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows. The installable JAR is `build/libs/auto-hit-crystal-2.0.4+mc26.3.jar`.

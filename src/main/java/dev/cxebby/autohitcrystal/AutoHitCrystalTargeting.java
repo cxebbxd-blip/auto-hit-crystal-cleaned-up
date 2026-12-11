@@ -30,7 +30,6 @@ final class AutoHitCrystalTargeting {
         return state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE);
     }
 
-    /** Fire can be selected by its own thin outline even when the player is aiming at the floor. */
     static BlockPos supportAt(Minecraft client, BlockHitResult hit) {
         BlockPos pos = hit.getBlockPos();
         return isFire(client, pos) ? pos.below() : pos;
@@ -53,13 +52,9 @@ final class AutoHitCrystalTargeting {
                 && entityHit.getEntity() instanceof EndCrystal crystal
                 && crystal.blockPosition().below().equals(base)) return true;
 
-        // While the server removes and replaces the crystal the same crosshair may
-        // temporarily see a block or a player behind it. Test where the view ray
-        // enters the previous volume relative to the first current obstruction.
         AABB volume = crystalBounds != null ? crystalBounds
                 : EntityTypes.END_CRYSTAL.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(base.above()));
         Vec3 eyes = client.player.getEyePosition();
-        // Placement and breaking have different vanilla reaches; each action checks its own range.
         double reach = Math.max(client.player.blockInteractionRange(), client.player.entityInteractionRange());
         Vec3 end = eyes.add(client.player.getViewVector(1.0F).scale(reach));
         Vec3 entry = viewEntry(volume, eyes, end);
@@ -67,8 +62,6 @@ final class AutoHitCrystalTargeting {
         if (aimed.getType() != HitResult.Type.MISS)
             return eyes.distanceToSqr(entry) < eyes.distanceToSqr(aimed.getLocation());
 
-        // Vanilla can report MISS for a foreground entity outside attack reach but inside block reach.
-        // The short segment to the remembered volume still has to be clear in that case.
         if (entry.equals(eyes)) return true;
         return blockRay(client, eyes, entry).getType() == HitResult.Type.MISS
             && firstEntity(client, eyes, entry) == null;
@@ -84,8 +77,6 @@ final class AutoHitCrystalTargeting {
     }
 
     static BlockHitResult placementFace(Minecraft c, BlockHitResult previous) {
-        // Recheck the actual face from the current eye position. Another face on that
-        // support may place obsidian in a different cell.
         Vec3 inside = previous.getLocation().subtract(
             Vec3.atLowerCornerOf(previous.getDirection().getUnitVec3i()).scale(0.002));
         BlockHitResult hit = visibleBlockHit(c, previous.getBlockPos(), inside);
@@ -141,14 +132,11 @@ final class AutoHitCrystalTargeting {
     }
 
     private static Vec3 viewEntry(AABB volume, Vec3 eyes, Vec3 end) {
-        // AABB.contains excludes the maximum face. If the eye lies on that face the sight line
-        // can already be inside at t=0, where AABB.clip by itself returns an empty result.
         if (volume.deflate(1.0e-7).contains(eyes)) return eyes;
         if (volume.inflate(1.0e-7).contains(eyes) && volume.contains(eyes.lerp(end, 1.0e-5))) return eyes;
         return volume.clip(eyes, end).orElse(null);
     }
 
-    /** The closest surface can be reachable even when the center is too far or behind a corner. */
     private static <T> T visibleSample(AABB box, Vec3 eyes, Function<Vec3, T> cast) {
         AABB inner = box.deflate(0.001);
         Vec3 nearest = new Vec3(Math.clamp(eyes.x, inner.minX, inner.maxX),
@@ -161,8 +149,6 @@ final class AutoHitCrystalTargeting {
         T hit = cast.apply(center);
         if (hit != null) return hit;
 
-        // Probe inset face centers, edges and corners only on faces that can be seen from the eye.
-        // Every candidate still goes through the same world raycast and reach checks.
         for (int x = -1; x <= 1; x++) {
             for (int y = -1; y <= 1; y++) {
                 for (int z = -1; z <= 1; z++) {
@@ -200,8 +186,6 @@ final class AutoHitCrystalTargeting {
         HitResult aimed = aim(client);
         BlockHitResult hit = isBlockHit(aimed, firePos) ? (BlockHitResult) aimed : null;
         if (hit == null) {
-            // The crosshair can be on the exposed side of the base. Aim rays into the
-            // actual flame outline, which can lie along the floor or an adjacent face.
             var shape = client.level.getBlockState(firePos)
                 .getShape(client.level, firePos, CollisionContext.of(client.player));
             for (AABB box : shape.toAabbs()) {

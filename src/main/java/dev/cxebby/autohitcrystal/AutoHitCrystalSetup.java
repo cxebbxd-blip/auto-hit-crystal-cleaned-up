@@ -65,7 +65,6 @@ final class AutoHitCrystalSetup {
     boolean ready(AutoHitCrystalController session, AutoCrystalLoop crystals, Minecraft c, AutoHitCrystalSettings s, HitResult aim, long now) {
         if (crystals.ownsSword()) return true;
         if (AutoHitCrystalController.slot(c, Items.END_CRYSTAL) < 0) {
-            // The crystal loop may still need to hit the last crystal just placed.
             if (!inCrystalLoop) session.returnBorrowedObsidian(c);
             return inCrystalLoop;
         }
@@ -83,8 +82,6 @@ final class AutoHitCrystalSetup {
         if (base == null && !inCrystalLoop && crystals.aimedAtBase(c, aim)) {
             return handoff(session, crystals, c, s, now, crystals.rememberedBase());
         }
-        // Standalone crystal mode can have started over air or a slime. Keep its
-        // usual behavior until a valid floor and both setup materials are available.
         if (base == null && inCrystalLoop) {
             if (hit == null || !canChangeFloor(c, hit, s)) return true;
             inCrystalLoop = false;
@@ -94,8 +91,6 @@ final class AutoHitCrystalSetup {
             if (AutoHitCrystalTargeting.validBase(c, base)) {
                 if (!inCrystalLoop) return handoff(session, crystals, c, s, now, base);
                 if (crystals.aimedAtBase(c, aim) || hit == null || !canChangeFloor(c, hit, s)) return true;
-                // While waiting for our first crystal, require deliberate aim at one new
-                // floor cell before spending a second block. Never pin the hold indefinitely.
                 boolean firstCrystal = builtHere && !crystals.sawCrystalAt(base);
                 BlockPos newCell = placement(c, hit).getClickedPos();
                 if (!heldOnNewFloor(now, newCell, firstCrystal)) return true;
@@ -111,8 +106,6 @@ final class AutoHitCrystalSetup {
             rememberFloor(c, hit);
         }
         if (hit != null && legalFloor(c, hit, s)) {
-            // Keep a brief glance during a configured swap delay from spending a block.
-            // Movement across several usable cells counts as one continuous change of aim.
             if (floorCell != null && !floorCell.equals(placement(c, hit).getClickedPos())
                     && !heldOnNewFloor(now, placement(c, hit).getClickedPos(), false)) return false;
             rememberFloor(c, hit);
@@ -128,8 +121,6 @@ final class AutoHitCrystalSetup {
         if (AutoHitCrystalController.use(c, hit)) {
             if (conditionalUse && !AutoHitCrystalTargeting.validBase(c, floorCell)
                     && c.player.getMainHandItem().getCount() == obsidianCount) {
-                // Vanilla accepted a block interaction without placing our obsidian.
-                // A held button must not toggle it repeatedly or treat it as a new base.
                 handledItemUse = hit.getBlockPos().immutable();
                 return false;
             }
@@ -155,8 +146,6 @@ final class AutoHitCrystalSetup {
     private BlockHitResult visibleFoundation(Minecraft c, BlockPos cell, HitResult aim, AutoHitCrystalSettings s) {
         if (!AutoHitCrystalTargeting.stillAiming(c, cell, null, aim)) return null;
         BlockHitResult face = cell.equals(floorCell) ? AutoHitCrystalTargeting.placementFace(c, floorHit) : null;
-        // A base that existed before the gesture has no recorded placement face.
-        // If it was removed, the exposed top of its support can still be usable.
         if (face == null) face = AutoHitCrystalTargeting.supportFaceBelow(c, cell);
         return face != null && placement(c, face).getClickedPos().equals(cell) && legalFloor(c, face, s) ? face : null;
     }
@@ -206,7 +195,6 @@ final class AutoHitCrystalSetup {
         return s.preferExistingBase() && AutoHitCrystalTargeting.validBase(c, support) ? support : placement(c, hit).getClickedPos();
     }
 
-    /** Never acts with a borrowed item in the same tick that it changes the selected slot. */
     private boolean select(AutoHitCrystalController session, Minecraft c, AutoHitCrystalSettings s, Item item, long now) {
         if (c.player.getMainHandItem().is(item)) return true;
         int slot = AutoHitCrystalController.slot(c, item);

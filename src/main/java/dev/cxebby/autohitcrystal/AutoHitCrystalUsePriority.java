@@ -25,7 +25,6 @@ final class AutoHitCrystalUsePriority {
         ItemStack.class, BlockState.class, Level.class, BlockPos.class, Player.class, InteractionHand.class, BlockHitResult.class
     };
 
-    // Inspect override signatures once without running a block's potentially stateful use code.
     private static final int DEFAULT_USE = 1;
     private static final int ITEM_USE = 2;
     private static final ClassValue<Integer> INTERACTIONS = new ClassValue<>() {
@@ -43,7 +42,6 @@ final class AutoHitCrystalUsePriority {
                 }
                 return interactions;
             } catch (SecurityException | LinkageError unavailable) {
-                // An uninspectable modded block gets its normal interaction.
                 return DEFAULT_USE | ITEM_USE;
             }
         }
@@ -56,8 +54,6 @@ final class AutoHitCrystalUsePriority {
     }
 
     static boolean deferDuringSetup(Minecraft client, BlockHitResult hit) {
-        // Conditional item uses (such as igniting TNT) are resolved by the real
-        // obsidian block use. An ordinary interactive block still owns right-click.
         return defer(client, hit, DEFAULT_USE);
     }
 

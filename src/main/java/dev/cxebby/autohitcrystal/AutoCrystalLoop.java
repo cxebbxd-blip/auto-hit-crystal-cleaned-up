@@ -57,8 +57,6 @@ final class AutoCrystalLoop {
             } else if (now >= swordReadyAt && now >= nextBreak
                     && (swordTarget != lastAttack || now >= retryAttack)
                     && !c.player.cannotAttackWithItem(c.player.getMainHandItem(), 0)) {
-                // Keep the sword selected until the crystal disappears. The server may apply its
-                // equipment attributes a tick after it receives the real hotbar selection.
                 strike(c, s, swordTarget, now);
                 if (!(swordTarget instanceof EndCrystal)) swordTarget = null;
             }
@@ -88,8 +86,6 @@ final class AutoCrystalLoop {
             BlockPos direct = AutoHitCrystalTargeting.supportAt(c, hit);
             if (AutoHitCrystalTargeting.validBase(c, direct)) base = direct;
         }
-        // A disappearing crystal may expose air behind it. Keep its visible base under
-        // the same ray, but always prefer a newly aimed crystal or another valid base.
         if (base == null && aimedAtBase(c, aim)) base = lastBase;
         if (base == null) {
             if (attackAllowed) miss(c, s, aim, now);
@@ -161,8 +157,6 @@ final class AutoCrystalLoop {
 
     private static int retryTicks(Minecraft c) {
         var entry = c.getConnection().getPlayerInfo(c.player.getUUID());
-        // Give a successful interaction time to show up in the world. On a responsive server,
-        // an unchanged target can be retried at the ordinary held-use cadence.
         return entry == null ? 8 : Math.clamp((Math.max(0, entry.getLatency()) + 49L) / 50 + 2, 4, 60);
     }
 

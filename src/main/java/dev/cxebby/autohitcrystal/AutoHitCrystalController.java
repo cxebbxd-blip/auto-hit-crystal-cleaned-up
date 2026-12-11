@@ -16,7 +16,6 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Owns the input gesture so the two modules and vanilla cannot all handle one click. */
 public final class AutoHitCrystalController {
     private enum ActivationMode { IDLE, HIT_CRYSTAL, CRYSTAL }
 
@@ -83,7 +82,6 @@ public final class AutoHitCrystalController {
         boolean crystalTarget = holdingCrystal && s.autoCrystal() && AutoCrystalLoop.primaryTarget(c, aim, s);
         boolean setupCrystalTarget = block && holdingCrystal && s.autoHitCrystal() && s.rightClickCrystal()
             && s.preferExistingBase() && AutoHitCrystalTargeting.validBase(c, AutoHitCrystalTargeting.supportAt(c, (BlockHitResult) aim));
-        // Valid main-hand crystal use takes priority over an offhand shield just as it does in vanilla.
         if (block && !vanillaPassed && !crystalTarget && !setupCrystalTarget
                 && AutoHitCrystalUsePriority.deferToVanilla(c, (BlockHitResult) aim)) return false;
         if (crystalTarget) {
@@ -133,7 +131,6 @@ public final class AutoHitCrystalController {
     }
 
     public void tick(Minecraft c) {
-        // Input callbacks and this end-of-tick update share the same timestamp.
         update(c);
         tick++;
     }
@@ -224,8 +221,6 @@ public final class AutoHitCrystalController {
             else if (setup != null && setup.isSettingUp()) returnBorrowedObsidian(c);
         } else if (returnSlot && !held && setup != null && setup.isSettingUp()
                 && selectedSlot != starterSlot && c.player.getMainHandItem().is(Items.OBSIDIAN)) {
-            // Return-to-totem is off. Keep the visible slot, but allow a quick repeat
-            // press to finish the setup that borrowed it. A manual slot change disarms it.
             resumePlayer = c.player;
             resumeObsidianSlot = selectedSlot;
             resumeStarterSlot = starterSlot;

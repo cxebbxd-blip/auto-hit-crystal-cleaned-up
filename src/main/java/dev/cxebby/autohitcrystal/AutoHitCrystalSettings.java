@@ -128,7 +128,6 @@ final class AutoHitCrystalSettings {
         try (var reader = Files.newBufferedReader(path)) {
             properties.load(reader);
         } catch (NoSuchFileException missing) {
-            // Fresh installations use defaults without creating a file.
         }
         return properties;
     }
