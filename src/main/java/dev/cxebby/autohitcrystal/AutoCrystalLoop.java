@@ -6,7 +6,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
-import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
@@ -42,7 +41,7 @@ final class AutoCrystalLoop {
 
     static boolean primaryTarget(Minecraft c, HitResult aim, AutoHitCrystalSettings s) {
         if (aim instanceof EntityHitResult hit)
-            return hit.getEntity() instanceof EndCrystal || s.attackSlimes() && hit.getEntity() instanceof Slime;
+            return hit.getEntity() instanceof EndCrystal || s.attackSlimes() && AutoHitCrystalPlatform.isSlime(hit.getEntity());
         return aim instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
             && AutoHitCrystalTargeting.validBase(c, AutoHitCrystalTargeting.supportAt(c, hit));
     }
@@ -75,7 +74,7 @@ final class AutoCrystalLoop {
                 remember(crystal);
                 if (attackAllowed) attemptAttack(session, c, s, crystal, now);
                 return false;
-            } else if (target instanceof Slime && s.attackSlimes()) {
+            } else if (AutoHitCrystalPlatform.isSlime(target) && s.attackSlimes()) {
                 if (attackAllowed) attemptAttack(session, c, s, target, now);
                 return false;
             }
@@ -109,7 +108,7 @@ final class AutoCrystalLoop {
         if (!AutoHitCrystalTargeting.spaceForCrystal(c, base) || !AutoHitCrystalController.passes(s.placeChancePercent())) return false;
         BlockHitResult hit = AutoHitCrystalTargeting.baseHit(c, base, aim);
         boolean usingLastItem = c.player.getMainHandItem().getCount() == 1;
-        if (hit == null || !AutoHitCrystalController.use(c, hit)) return false;
+        if (hit == null || !AutoHitCrystalPlatform.useOn(c, hit)) return false;
         int retry = retryTicks(c);
         awaitingSpawn.put(base.immutable(), now + retry);
         lastItemBase = usingLastItem ? base.immutable() : null;
@@ -194,12 +193,12 @@ final class AutoCrystalLoop {
 
     private static boolean canAttack(Minecraft c, Entity target) {
         return !target.isRemoved() && target.isAlive() && c.level.getWorldBorder().isWithinBounds(target.blockPosition())
-            && c.player.isWithinAttackRange(c.player.getActiveItem(), target.getBoundingBox(), 0);
+            && AutoHitCrystalPlatform.withinAttackRange(c.player, c.player.getActiveItem(), target.getBoundingBox());
     }
 
     private void strike(Minecraft c, AutoHitCrystalSettings s, Entity target, long now) {
         c.gameMode.attack(c.player, target);
-        AutoHitCrystalPunch.swing(c);
+        AutoHitCrystalPlatform.swing(c);
         nextBreak = now + s.breakDelayTicks() + 1;
         if (target instanceof EndCrystal crystal) {
             lastAttack = crystal;

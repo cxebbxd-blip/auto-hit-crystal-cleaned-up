@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
@@ -53,7 +52,7 @@ final class AutoHitCrystalTargeting {
                 && crystal.blockPosition().below().equals(base)) return true;
 
         AABB volume = crystalBounds != null ? crystalBounds
-                : EntityTypes.END_CRYSTAL.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(base.above()));
+                : AutoHitCrystalPlatform.crystalBounds(base);
         Vec3 eyes = client.player.getEyePosition();
         double reach = Math.max(client.player.blockInteractionRange(), client.player.entityInteractionRange());
         Vec3 end = eyes.add(client.player.getViewVector(1.0F).scale(reach));
@@ -113,7 +112,7 @@ final class AutoHitCrystalTargeting {
     static boolean canHit(Minecraft client, EndCrystal crystal, HitResult aimed) {
         AABB bounds = crystal.getBoundingBox();
         if (crystal.isRemoved() || !client.level.getWorldBorder().isWithinBounds(crystal.blockPosition())
-                || !client.player.isWithinAttackRange(client.player.getActiveItem(), bounds, 0)) return false;
+                || !AutoHitCrystalPlatform.withinAttackRange(client.player, client.player.getActiveItem(), bounds)) return false;
         if (aimed instanceof EntityHitResult hit && hit.getEntity() == crystal) return true;
         if (!stillAiming(client, crystal.blockPosition().below(), bounds, aimed)) return false;
 
@@ -127,8 +126,7 @@ final class AutoHitCrystalTargeting {
         EntityHitResult first = firstEntity(client, eyes, stop);
         if (first == null || first.getEntity() != crystal) return null;
         Vec3 location = first.getLocation();
-        return client.player.getAttackRangeWith(client.player.getActiveItem()).isInRange(client.player, location)
-            ? location : null;
+        return AutoHitCrystalPlatform.withinAttackRange(client.player, location) ? location : null;
     }
 
     private static Vec3 viewEntry(AABB volume, Vec3 eyes, Vec3 end) {
@@ -194,7 +192,7 @@ final class AutoHitCrystalTargeting {
             }
         }
         if (hit == null || !client.gameMode.startDestroyBlock(firePos, hit.getDirection())) return false;
-        AutoHitCrystalPunch.swing(client);
+        AutoHitCrystalPlatform.swing(client);
         return true;
     }
 

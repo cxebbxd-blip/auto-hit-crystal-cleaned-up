@@ -118,7 +118,7 @@ final class AutoHitCrystalSetup {
                 || !AutoHitCrystalController.passes(s.basePlaceChancePercent())) return false;
         boolean conditionalUse = AutoHitCrystalUsePriority.hasItemUse(c, hit);
         int obsidianCount = c.player.getMainHandItem().getCount();
-        if (AutoHitCrystalController.use(c, hit)) {
+        if (AutoHitCrystalPlatform.useOn(c, hit)) {
             if (conditionalUse && !AutoHitCrystalTargeting.validBase(c, floorCell)
                     && c.player.getMainHandItem().getCount() == obsidianCount) {
                 handledItemUse = hit.getBlockPos().immutable();

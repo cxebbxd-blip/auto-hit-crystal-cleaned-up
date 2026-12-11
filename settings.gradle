@@ -10,3 +10,6 @@ pluginManagement {
 }
 
 rootProject.name = 'auto-hit-crystal'
+include 'mc12111', 'mc263'
+project(':mc12111').projectDir = file('versions/1.21.11')
+project(':mc263').projectDir = file('versions/26.3')

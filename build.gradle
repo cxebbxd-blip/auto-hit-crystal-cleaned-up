@@ -1,45 +1,82 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'base'
+    id 'net.fabricmc.fabric-loom' version '1.17.21' apply false
 }
 
-group = 'dev.cxebby'
-version = '2.0.4+mc26.3'
+version = '2.1.0'
 
-base {
-    archivesName = 'auto-hit-crystal'
-}
-
-repositories {
-    maven {
-        name = 'Modrinth'
-        url = 'https://api.modrinth.com/maven'
-        content { includeGroup 'maven.modrinth' }
+project(':mc12111') {
+    apply plugin: 'net.fabricmc.fabric-loom-remap'
+    ext.minecraftVersion = '1.21.11'
+    ext.javaVersion = 21
+    ext.modMenuVersion = '17.0.1'
+    dependencies {
+        mappings loom.officialMojangMappings()
+        modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+        modCompileOnly "com.terraformersmc:modmenu:${modMenuVersion}"
     }
 }
 
-dependencies {
-    minecraft 'com.mojang:minecraft:26.3'
-    implementation 'net.fabricmc:fabric-loader:0.20.1'
-    compileOnly 'maven.modrinth:modmenu:21.0.2'
-}
-
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.release = 25
-    options.encoding = 'UTF-8'
-}
-
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') {
-        expand(version: project.version)
+project(':mc263') {
+    apply plugin: 'net.fabricmc.fabric-loom'
+    ext.minecraftVersion = '26.3'
+    ext.javaVersion = 25
+    ext.modMenuVersion = '21.0.2'
+    dependencies {
+        implementation 'net.fabricmc:fabric-loader:0.20.1'
+        compileOnly "com.terraformersmc:modmenu:${modMenuVersion}"
     }
 }
 
-tasks.withType(AbstractArchiveTask).configureEach {
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
+subprojects {
+    group = 'dev.cxebby'
+    version = "${rootProject.version}+mc${minecraftVersion}"
+    base.archivesName = 'auto-hit-crystal'
+
+    repositories {
+        maven {
+            name = 'Terraformers'
+            url = 'https://maven.terraformersmc.com/'
+            content { includeGroup 'com.terraformersmc' }
+        }
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${minecraftVersion}"
+    }
+
+    sourceSets.main {
+        java.srcDir rootProject.file('src/main/java')
+        resources.srcDir rootProject.file('src/main/resources')
+    }
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    tasks.withType(JavaCompile).configureEach {
+        options.release = project.javaVersion
+        options.encoding = 'UTF-8'
+    }
+
+    processResources {
+        def metadata = [
+            version: project.version, minecraft: minecraftVersion,
+            javaVersion: javaVersion, modMenuMajor: modMenuVersion.tokenize('.')[0]
+        ]
+        inputs.properties(metadata)
+        filesMatching(['fabric.mod.json', 'autohitcrystal.mixins.json']) {
+            expand(metadata)
+        }
+    }
+
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
 }
+
+tasks.register('releaseJars', Sync) {
+    from project(':mc12111').tasks.named('remapJar').flatMap { it.archiveFile }
+    from project(':mc263').tasks.named('jar').flatMap { it.archiveFile }
+    into layout.buildDirectory.dir('libs')
+}
+assemble.dependsOn releaseJars
+check.dependsOn subprojects.collect { it.tasks.named('check') }

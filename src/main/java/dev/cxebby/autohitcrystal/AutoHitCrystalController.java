@@ -5,8 +5,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -62,7 +60,7 @@ public final class AutoHitCrystalController {
         tapDeadline = tick + 80 + s.switchDelayTicks() * 2L + s.basePlaceDelayTicks() + s.placeDelayTicks();
         suppressMining = true;
         c.gameMode.stopDestroyBlock();
-        AutoHitCrystalPunch.swing(c);
+        AutoHitCrystalPlatform.swing(c);
         return true;
     }
 
@@ -196,21 +194,6 @@ public final class AutoHitCrystalController {
         return percent >= 100 || percent > 0 && ThreadLocalRandom.current().nextInt(100) < percent;
     }
 
-    static boolean use(Minecraft c, BlockHitResult hit) {
-        ItemStack held = c.player.getMainHandItem();
-        if (c.player.getCooldowns().isOnCooldown(held)) return false;
-        int before = held.getCount();
-        var animation = held.getInteractAnimation();
-        InteractionResult result = c.gameMode.useItemOn(c.player, InteractionHand.MAIN_HAND, hit);
-        if (result instanceof InteractionResult.Success success
-                && success.swingSource() == InteractionResult.SwingSource.PREDICTED) {
-            c.player.swing(InteractionHand.MAIN_HAND, animation, false);
-            if (!held.isEmpty() && (before != held.getCount() || c.player.hasInfiniteMaterials()))
-                c.player.itemUsed(InteractionHand.MAIN_HAND);
-        }
-        return result.consumesAction();
-    }
-
     private void finish(Minecraft c, AutoHitCrystalSettings s, boolean held, boolean returnSlot) {
         crystals.releaseSword(this, c);
         if (returnSlot && s.returnToTotem()) {
@@ -246,8 +229,7 @@ public final class AutoHitCrystalController {
     }
 
     private static boolean playable(Minecraft c) {
-        return c.player != null && c.level != null && c.gameMode != null && c.gui.screen() == null
-            && c.gui.overlay() == null && c.isWindowActive() && !c.isPaused() && c.getCameraEntity() == c.player
+        return c.player != null && c.level != null && c.gameMode != null && AutoHitCrystalPlatform.gameInputOpen(c) && c.isWindowActive() && !c.isPaused() && c.getCameraEntity() == c.player
             && c.player.isAlive() && !c.player.isSpectator() && !c.player.isUsingItem() && !c.player.isPassenger();
     }
 }

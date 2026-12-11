@@ -1,6 +1,5 @@
 package dev.cxebby.autohitcrystal;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -16,7 +15,7 @@ import java.util.List;
 import static dev.cxebby.autohitcrystal.AutoHitCrystalSettings.Setting;
 import static dev.cxebby.autohitcrystal.AutoHitCrystalSettings.Setting.*;
 
-final class AutoHitCrystalSettingsScreen extends Screen {
+abstract class AutoHitCrystalSettingsWidgets extends Screen {
     private static final List<Setting> SETUP = List.of(
         HIT, RETURN, SWORD, TOTEM, CRYSTAL_START, OTHER,
         PREFER_BASE, CHECK_PLACE, SWITCH_DELAY, SWITCH_CHANCE, BASE_DELAY, BASE_CHANCE, LEFT_CLICK);
@@ -24,14 +23,14 @@ final class AutoHitCrystalSettingsScreen extends Screen {
         CRYSTAL, SLIMES, PLACE_DELAY, PLACE_CHANCE, BREAK_DELAY, BREAK_CHANCE,
         STOP_ON_KILL, DAMAGE_TICK, ANTI_WEAKNESS, PUNCH, PARTICLES);
 
-    private final Screen parent;
+    protected final Screen parent;
     private final EnumMap<Setting, Integer> draft = AutoHitCrystalSettings.load().copyValues();
     private boolean setupTab = true;
     private int page;
     private int pageCount;
     private boolean saveFailed;
 
-    AutoHitCrystalSettingsScreen(Screen parent) {
+    AutoHitCrystalSettingsWidgets(Screen parent) {
         super(label("title"));
         this.parent = parent;
     }
@@ -140,11 +139,6 @@ final class AutoHitCrystalSettingsScreen extends Screen {
         }
     }
 
-    @Override
-    public void onClose() {
-        minecraft.gui.setScreen(parent);
-    }
-
     private int top() {
         return Math.max(2, (height - 224) / 2);
     }
@@ -153,14 +147,16 @@ final class AutoHitCrystalSettingsScreen extends Screen {
         return Math.min(height - 22, top() + 202);
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-        graphics.centeredText(font, saveFailed ? label("save_error") : title,
-            width / 2, top(), saveFailed ? 0xFFFF8888 : 0xFFFFFFFF);
+    @FunctionalInterface
+    protected interface CenteredText {
+        void draw(Component message, int x, int y, int color);
+    }
+
+    protected final void drawHeadings(CenteredText text) {
+        text.draw(saveFailed ? label("save_error") : title, width / 2, top(), saveFailed ? 0xFFFF8888 : 0xFFFFFFFF);
         if (pageCount > 1) {
             Component number = Component.translatable("autohitcrystal.settings.page", page + 1, pageCount);
-            graphics.centeredText(font, number, width / 2, footerY() - 18, 0xFFFFFFFF);
+            text.draw(number, width / 2, footerY() - 18, 0xFFFFFFFF);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
     }
 }

@@ -3,15 +3,15 @@
   "id": "autohitcrystal",
   "version": "${version}",
   "name": "Auto Hit Crystal",
-  "description": "Auto Hit Crystal and Auto Crystal for Minecraft 26.3. Prepare an obsidian base, then place and break crystals with configurable delays.",
+  "description": "Prepare an obsidian base, then place and break end crystals with configurable delays.",
   "environment": "client",
   "mixins": [
     "autohitcrystal.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "=26.3",
-    "java": ">=25"
+    "minecraft": "=${minecraft}",
+    "java": ">=${javaVersion}"
   },
   "entrypoints": {
     "modmenu": [
@@ -19,6 +19,6 @@
     ]
   },
   "suggests": {
-    "modmenu": "21.x"
+    "modmenu": "${modMenuMajor}.x"
   }
 }
