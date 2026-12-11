@@ -1,0 +1,34 @@
+# Auto Hit Crystal
+
+A client-side Fabric mod for Minecraft Java Edition 26.3. **Auto Hit Crystal** selects obsidian, places a base and switches to end crystals. **Auto Crystal** places and breaks crystals while you hold Use. You can enable either module on its own.
+
+## Installation
+
+1. Install Java 25 and Fabric Loader 0.20.1 or later for Minecraft 26.3.
+2. Close Minecraft. Replace any earlier copy of the mod in your instance’s `mods` folder with `auto-hit-crystal-2.0.3+mc26.3.jar` from the [latest release](https://github.com/cxebbxd-blip/auto-hit-crystal-cleaned-up/releases/latest).
+3. For in-game settings, install Mod Menu 21.0.2 and its Fabric API dependencies. Open **Mods → Auto Hit Crystal → Configure**. The gameplay modules work without Mod Menu.
+
+## Using the modules
+
+For **Auto Hit Crystal**, put obsidian and end crystals in your hotbar. With a sword or totem selected, hold Use while aiming at a reachable floor. The mod switches to obsidian, places it and selects crystals. Aiming at an existing obsidian or bedrock base skips the obsidian step. Keep aiming at the base or crystal to continue. Release Use to stop. If return to totem is enabled, the mod selects a hotbar totem when one is available.
+
+For **Auto Crystal**, select end crystals and hold Use while aiming at a crystal or an obsidian or bedrock base. This also works with Auto Hit Crystal turned off. A manual hotbar change ends the current hold.
+
+## Timing and settings
+
+| Module | Delay | Default | Range |
+| --- | --- | --- | --- |
+| Auto Hit Crystal | Hotbar switch | 1 tick | 1–20 ticks |
+| Auto Hit Crystal | Obsidian placement | 1 tick | 1–20 ticks |
+| Auto Crystal | Crystal placement | 1 tick | 1–20 ticks |
+| Auto Crystal | Crystal break | 1 tick | 1–20 ticks |
+
+Each action also has a chance setting from 0% to 100%. All four default to 100%. Set an action’s chance to 0% to disable it. Item cooldowns, reach, collisions and server updates can add time between actions.
+
+The Auto Hit Crystal tab controls starter items, base selection and totem return. The Auto Crystal tab includes options for attacking slimes, switching to a sword under Weakness, pausing near a dead player, and punching on a miss. **Done** saves your changes. **Cancel** or Escape discards them.
+
+Settings are saved in `config/autohitcrystal.properties`. On upgrade, the mod reads your previous settings if the new file is absent. Saved delays below one tick load as one tick. Use **Done** to save the normalized values in the new file.
+
+## Building from source
+
+Use a Java 25 JDK and run `./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows. The installable JAR is `build/libs/auto-hit-crystal-2.0.3+mc26.3.jar`.
