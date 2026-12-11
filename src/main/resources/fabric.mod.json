@@ -3,7 +3,11 @@
   "id": "autohitcrystal",
   "version": "${version}",
   "name": "Auto Hit Crystal",
-  "description": "Prepare an obsidian base, then place and break end crystals with configurable delays.",
+  "description": "I help you D-Tap your enemies.",
+  "authors": ["Cxebby"],
+  "contact": {
+    "sources": "https://github.com/cxebbxd-blip/auto-hit-crystal-cleaned-up"
+  },
   "environment": "client",
   "mixins": [
     "autohitcrystal.mixins.json"

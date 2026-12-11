@@ -1,5 +1,9 @@
 # Auto Hit Crystal
 
+I help you D-Tap your enemies.
+
+Created by **Cxebby**. [GitHub repository](https://github.com/cxebbxd-blip/auto-hit-crystal-cleaned-up)
+
 A client-side Fabric mod for Minecraft Java Edition 1.21.11 and 26.3. **Auto Hit Crystal** selects obsidian, places a base and switches to end crystals. **Auto Crystal** places and breaks crystals while you hold Use. You can enable either module on its own.
 
 ## Installation
@@ -8,8 +12,8 @@ Choose the JAR for your Minecraft instance from the [latest release](https://git
 
 | Minecraft | Java | Release JAR | Optional Mod Menu |
 | --- | --- | --- | --- |
-| 1.21.11 | 21 | `auto-hit-crystal-2.1.0+mc1.21.11.jar` | 17.0.1 |
-| 26.3 | 25 | `auto-hit-crystal-2.1.0+mc26.3.jar` | 21.0.2 |
+| 1.21.11 | 21 | `auto-hit-crystal-2.1.1+mc1.21.11.jar` | 17.0.1 |
+| 26.3 | 25 | `auto-hit-crystal-2.1.1+mc26.3.jar` | 21.0.2 |
 
 1. Install Fabric Loader 0.20.1 or later for your Minecraft version.
 2. Close Minecraft. Replace any earlier copy of the mod in your instance’s `mods` folder with the single JAR for that instance.
@@ -39,3 +43,7 @@ Settings are saved in `config/autohitcrystal.properties`. On upgrade, the mod re
 ## Building from source
 
 Install JDK 21 and JDK 25. Set `JAVA_HOME` to JDK 25 and run `./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows. Gradle compiles each target with its matching JDK and writes both installable JARs to `build/libs/`.
+
+## Reuse and credit
+
+You may use my code and fork this repository. Please credit me, Cxebby, as the original author. Do not claim my work as your own.
