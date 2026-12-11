@@ -2,18 +2,18 @@
 
 I help you D-Tap your enemies.
 
-Created by **Cxebby**. [GitHub repository](https://github.com/cxebbxd-blip/auto-hit-crystal-cleaned-up)
+Created by **Cxebby**. [GitHub repository](https://github.com/cxebbxd-blip/Auto-crystal)
 
 A client-side Fabric mod for Minecraft Java Edition 1.21.11 and 26.3. **Auto Hit Crystal** selects obsidian, places a base and switches to end crystals. **Auto Crystal** places and breaks crystals while you hold Use. You can enable either module on its own.
 
 ## Installation
 
-Choose the JAR for your Minecraft instance from the [latest release](https://github.com/cxebbxd-blip/auto-hit-crystal-cleaned-up/releases/latest).
+Choose the JAR for your Minecraft instance from the [latest release](https://github.com/cxebbxd-blip/Auto-crystal/releases/latest).
 
 | Minecraft | Java | Release JAR | Optional Mod Menu |
 | --- | --- | --- | --- |
-| 1.21.11 | 21 | `auto-hit-crystal-2.1.2+mc1.21.11.jar` | 17.0.1 |
-| 26.3 | 25 | `auto-hit-crystal-2.1.2+mc26.3.jar` | 21.0.2 |
+| 1.21.11 | 21 | `auto-hit-crystal-2.2.0+mc1.21.11.jar` | 17.0.1 |
+| 26.3 | 25 | `auto-hit-crystal-2.2.0+mc26.3.jar` | 21.0.2 |
 
 1. Install Fabric Loader 0.20.1 or later for your Minecraft version.
 2. Close Minecraft. Replace any earlier copy of the mod in your instance’s `mods` folder with the single JAR for that instance.
@@ -39,6 +39,10 @@ With a one-tick delay, a hotbar switch, crystal placement or attack can repeat o
 Each action also has a chance setting from 0% to 100%. All four default to 100%. Set an action’s chance to 0% to disable it. Item cooldowns, reach, collisions and server updates can add time between actions.
 
 The Auto Hit Crystal tab controls starter items, base selection and totem return. The Auto Crystal tab includes options for attacking slimes, switching to a sword under Weakness, pausing near a dead player, and punching on a miss. **Done** saves your changes. **Cancel** or Escape discards them.
+
+Each tab has its own **Click Simulation** switch, off by default. Enable it under **Auto Hit Crystal** to show right clicks for obsidian setup attempts. Enable it under **Auto Crystal** to show crystal placement and attack clicks, including optional punches on a miss. These are 35 ms mouse-button pulses inside Minecraft. A compatible click display can count an attempt even when placement fails.
+
+Hotbar swaps now send the selected slot to the server as soon as it changes. With **Weakness swap** enabled, the earliest sword attack is the following tick, provided the target is still reachable and the sword can attack.
 
 Settings are saved in `config/autohitcrystal.properties`. On upgrade, the mod reads your previous settings if the new file is absent. Saved delays below one tick load as one tick. Use **Done** to save the normalized values in the new file.
 

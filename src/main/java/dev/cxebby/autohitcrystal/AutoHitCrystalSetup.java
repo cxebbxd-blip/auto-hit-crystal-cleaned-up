@@ -119,8 +119,9 @@ final class AutoHitCrystalSetup {
             hit = visibleFoundation(c, floorCell, aim, s);
             if (hit == null) return false;
         }
-        if (!select(session, c, s, Items.OBSIDIAN, now) || now < nextPlace || retryBaseAfter.containsKey(floorCell)
-                || !AutoHitCrystalController.passes(s.basePlaceChancePercent())) return false;
+        if (!select(session, c, s, Items.OBSIDIAN, now) || now < nextPlace || retryBaseAfter.containsKey(floorCell)) return false;
+        if (s.autoHitCrystalClickSimulation()) AutoHitCrystalClicks.right(c);
+        if (!AutoHitCrystalController.passes(s.basePlaceChancePercent())) return false;
         boolean conditionalUse = AutoHitCrystalUsePriority.hasItemUse(c, hit);
         int obsidianCount = c.player.getMainHandItem().getCount();
         nextPlace = now + s.basePlaceDelayTicks();

@@ -1,5 +1,6 @@
 package dev.cxebby.autohitcrystal;
 
+import dev.cxebby.autohitcrystal.mixin.AutoHitCrystalHotbarSync;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -174,7 +175,10 @@ public final class AutoHitCrystalController {
     }
 
     void select(Minecraft c, int slot) {
-        c.player.getInventory().setSelectedSlot(slot);
+        if (c.player.getInventory().getSelectedSlot() != slot) {
+            c.player.getInventory().setSelectedSlot(slot);
+            if (c.gameMode != null) ((AutoHitCrystalHotbarSync) c.gameMode).autohitcrystal$syncSlot();
+        }
         selectedSlot = slot;
     }
 
@@ -195,19 +199,25 @@ public final class AutoHitCrystalController {
     }
 
     private void finish(Minecraft c, AutoHitCrystalSettings s, boolean held, boolean returnSlot) {
-        crystals.releaseSword(this, c);
         if (returnSlot && s.returnToTotem()) {
             Inventory inventory = player.getInventory();
             int slot = startingTotem >= 0 && inventory.getItem(startingTotem).is(Items.TOTEM_OF_UNDYING)
                 ? startingTotem : slot(c, Items.TOTEM_OF_UNDYING);
-            if (slot >= 0) select(c, slot);
-            else if (setup != null && setup.isSettingUp()) returnBorrowedObsidian(c);
-        } else if (returnSlot && !held && setup != null && setup.isSettingUp()
-                && selectedSlot != starterSlot && c.player.getMainHandItem().is(Items.OBSIDIAN)) {
-            resumePlayer = c.player;
-            resumeObsidianSlot = selectedSlot;
-            resumeStarterSlot = starterSlot;
-            resumeUntil = tick + 12;
+            if (slot >= 0) {
+                select(c, slot);
+                clear(held);
+                return;
+            }
+        }
+        crystals.releaseSword(this, c);
+        if (returnSlot && setup != null && setup.isSettingUp()) {
+            if (s.returnToTotem()) returnBorrowedObsidian(c);
+            else if (!held && selectedSlot != starterSlot && c.player.getMainHandItem().is(Items.OBSIDIAN)) {
+                resumePlayer = c.player;
+                resumeObsidianSlot = selectedSlot;
+                resumeStarterSlot = starterSlot;
+                resumeUntil = tick + 12;
+            }
         }
         clear(held);
     }

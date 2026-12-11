@@ -12,22 +12,25 @@ import java.util.concurrent.ThreadLocalRandom;
 final class AutoHitCrystalPunch {
     private AutoHitCrystalPunch() {}
 
-    static boolean tryPunch(Minecraft client, HitResult aim) {
+    static boolean tryPunch(Minecraft client, HitResult aim, Runnable beforePunch) {
         if (aim == null) return false;
         if (aim instanceof EntityHitResult hit) {
             var entity = hit.getEntity();
             if (entity instanceof EndCrystal || entity.isRemoved() || !entity.isAttackable()
                     || !client.level.getWorldBorder().isWithinBounds(entity.blockPosition())
                     || !AutoHitCrystalPlatform.withinAttackRange(client.player, client.player.getMainHandItem(), entity.getBoundingBox())) return false;
+            beforePunch.run();
             client.gameMode.attack(client.player, entity);
         } else if (aim.getType() == HitResult.Type.BLOCK && aim instanceof BlockHitResult hit) {
             var pos = hit.getBlockPos();
             if (AutoHitCrystalTargeting.validBase(client, pos) || AutoHitCrystalTargeting.isFire(client, pos)
                     || !client.level.getWorldBorder().isWithinBounds(pos)
                     || !client.player.isWithinBlockInteractionRange(pos, 0)) return false;
+            beforePunch.run();
             if (!client.gameMode.continueDestroyBlock(pos, hit.getDirection())) return false;
             AutoHitCrystalPlatform.breakParticles(client, hit);
         } else if (aim.getType() == HitResult.Type.MISS) {
+            beforePunch.run();
             client.player.resetAttackStrengthTicker();
         } else {
             return false;

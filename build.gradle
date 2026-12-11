@@ -3,7 +3,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21' apply false
 }
 
-version = '2.1.2'
+version = '2.2.0'
 
 project(':mc12111') {
     apply plugin: 'net.fabricmc.fabric-loom-remap'

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -20,6 +21,8 @@ import java.util.Map;
 final class AutoCrystalLoop {
     private final Map<BlockPos, Long> awaitingSpawn = new HashMap<>();
     private long nextPlace;
+    private long nextPlacementClick;
+    private long nextAttackClick;
     private long nextBreak;
     private long nextFire;
     private EndCrystal lastAttack;
@@ -78,12 +81,34 @@ final class AutoCrystalLoop {
                 if (attackAllowed) attemptAttack(session, c, s, target, now);
                 return false;
             }
+            if (s.punchOnMiss()) {
+                if (attackAllowed) miss(c, s, aim, now);
+                return false;
+            }
         }
 
+        boolean placementRoll = now >= nextPlace && AutoHitCrystalController.passes(s.placeChancePercent());
+        boolean showPlacementClick = s.autoCrystalClickSimulation() && placementRoll && now >= nextPlacementClick;
+        boolean waitingForAttack = now < Math.max(nextBreak, nextAttackClick);
+        boolean rightClickSent = false;
         BlockPos base = null;
         if (aim instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
             BlockPos direct = AutoHitCrystalTargeting.supportAt(c, hit);
             if (AutoHitCrystalTargeting.validBase(c, direct)) base = direct;
+            if (attackAllowed && s.autoCrystalClickSimulation() && s.punchOnMiss()
+                    && !waitingForAttack && AutoHitCrystalTargeting.isFire(c, hit.getBlockPos())
+                    && AutoHitCrystalController.passes(s.breakChancePercent())) {
+                reportAttackClick(c, s, now);
+            }
+        }
+        if (showPlacementClick && aim instanceof BlockHitResult hit) {
+            boolean baseAttempt = base != null && base.equals(hit.getBlockPos())
+                && (c.level.getBlockState(base).is(Blocks.OBSIDIAN) || AutoHitCrystalTargeting.spaceForCrystal(c, base));
+            if (baseAttempt || (attackAllowed && s.punchOnMiss() && waitingForAttack)) {
+                AutoHitCrystalClicks.right(c);
+                rightClickSent = true;
+            }
+            if (baseAttempt) nextPlacementClick = now + s.placeDelayTicks();
         }
         if (base == null && aimedAtBase(c, aim)) base = lastBase;
         if (base == null) {
@@ -105,10 +130,15 @@ final class AutoCrystalLoop {
             }
             return false;
         }
-        if (!AutoHitCrystalTargeting.spaceForCrystal(c, base) || !AutoHitCrystalController.passes(s.placeChancePercent())) return false;
+        if (!placementRoll || !AutoHitCrystalTargeting.spaceForCrystal(c, base)) return false;
         BlockHitResult hit = AutoHitCrystalTargeting.baseHit(c, base, aim);
+        if (hit == null) return false;
         boolean usingLastItem = c.player.getMainHandItem().getCount() == 1;
-        if (hit == null || !AutoHitCrystalPlatform.useOn(c, hit)) return false;
+        if (showPlacementClick) {
+            if (!rightClickSent) AutoHitCrystalClicks.right(c);
+            nextPlacementClick = now + s.placeDelayTicks();
+        }
+        if (!AutoHitCrystalPlatform.useOn(c, hit)) return false;
         int retry = retryTicks(c);
         awaitingSpawn.put(base.immutable(), now + retry);
         lastItemBase = usingLastItem ? base.immutable() : null;
@@ -163,19 +193,22 @@ final class AutoCrystalLoop {
         if (!s.punchOnMiss() || now < nextBreak || !AutoHitCrystalController.passes(s.breakChancePercent())) return;
         if (aim instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 && AutoHitCrystalTargeting.isFire(c, hit.getBlockPos())) return;
-        if (AutoHitCrystalPunch.tryPunch(c, aim)) nextBreak = now + s.breakDelayTicks();
+        if (AutoHitCrystalPunch.tryPunch(c, aim, () -> reportAttackClick(c, s, now))) nextBreak = now + s.breakDelayTicks();
     }
 
     private void attemptAttack(AutoHitCrystalController session, Minecraft c, AutoHitCrystalSettings s, Entity target, long now) {
-        if (now < nextBreak || target == lastAttack && now < retryAttack || !canAttack(c, target)
-                || !AutoHitCrystalController.passes(s.breakChancePercent())) return;
+        if (now < nextBreak || !canAttack(c, target) || !AutoHitCrystalController.passes(s.breakChancePercent())) return;
+        if (target == lastAttack && now < retryAttack) {
+            reportAttackClick(c, s, now);
+            return;
+        }
         if (s.antiWeakness() && weak(c)) {
             Inventory inventory = c.player.getInventory();
             for (int i = 0; i < Inventory.getSelectionSize(); i++) {
                 if (inventory.getItem(i).is(ItemTags.SWORDS)) {
                     crystalSlot = inventory.getSelectedSlot();
                     swordTarget = target;
-                    swordReadyAt = now + 3;
+                    swordReadyAt = now + 1;
                     swordDeadline = now + 40;
                     session.select(c, i);
                     return;
@@ -196,7 +229,15 @@ final class AutoCrystalLoop {
             && AutoHitCrystalPlatform.withinAttackRange(c.player, c.player.getActiveItem(), target.getBoundingBox());
     }
 
+    private void reportAttackClick(Minecraft c, AutoHitCrystalSettings s, long now) {
+        if (s.autoCrystalClickSimulation() && now >= nextAttackClick) {
+            AutoHitCrystalClicks.left(c);
+            nextAttackClick = now + s.breakDelayTicks();
+        }
+    }
+
     private void strike(Minecraft c, AutoHitCrystalSettings s, Entity target, long now) {
+        reportAttackClick(c, s, now);
         c.gameMode.attack(c.player, target);
         AutoHitCrystalPlatform.swing(c);
         nextBreak = now + s.breakDelayTicks();

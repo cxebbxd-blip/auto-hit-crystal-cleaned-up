@@ -1,5 +1,6 @@
 package dev.cxebby.autohitcrystal.mixin;
 
+import dev.cxebby.autohitcrystal.AutoHitCrystalClicks;
 import dev.cxebby.autohitcrystal.AutoHitCrystalController;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,6 +36,12 @@ abstract class AutoHitCrystalClientMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void autohitcrystal$tick(CallbackInfo info) {
+        AutoHitCrystalClicks.update((Minecraft)(Object)this);
         autohitcrystal$cycle.tick((Minecraft)(Object)this);
+    }
+
+    @Inject(method = "close", at = @At("HEAD"))
+    private void autohitcrystal$close(CallbackInfo info) {
+        AutoHitCrystalClicks.close((Minecraft)(Object)this);
     }
 }

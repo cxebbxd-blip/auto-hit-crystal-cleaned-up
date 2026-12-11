@@ -3,6 +3,12 @@
   "minVersion": "0.8",
   "package": "dev.cxebby.autohitcrystal.mixin",
   "compatibilityLevel": "JAVA_${javaVersion}",
-  "client": ["AutoHitCrystalClientMixin"],
+  "client": [
+    "AutoHitCrystalClientMixin",
+    "AutoHitCrystalHotbarSync",
+    "AutoHitCrystalMouseInvoker",
+    "AutoHitCrystalMouseMixin",
+    "AutoHitCrystalMousePlatformMixin"
+  ],
   "injectors": {"defaultRequire": 1}
 }

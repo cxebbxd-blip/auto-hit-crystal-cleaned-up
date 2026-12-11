@@ -16,6 +16,8 @@ final class AutoHitCrystalSettings {
     enum Setting {
         HIT("autoHitCrystal", true),
         CRYSTAL("autoCrystal", true),
+        HIT_CLICKS("autoHitCrystalClickSimulation", false),
+        CRYSTAL_CLICKS("autoCrystalClickSimulation", false),
         SWORD("rightClickSword", true),
         TOTEM("rightClickTotem", true),
         CRYSTAL_START("rightClickCrystal", true),
@@ -89,6 +91,8 @@ final class AutoHitCrystalSettings {
     private boolean enabled(Setting option) { return values.get(option) != 0; }
     boolean autoHitCrystal() { return enabled(Setting.HIT); }
     boolean autoCrystal() { return enabled(Setting.CRYSTAL); }
+    boolean autoHitCrystalClickSimulation() { return enabled(Setting.HIT_CLICKS); }
+    boolean autoCrystalClickSimulation() { return enabled(Setting.CRYSTAL_CLICKS); }
     boolean rightClickSword() { return enabled(Setting.SWORD); }
     boolean rightClickTotem() { return enabled(Setting.TOTEM); }
     boolean rightClickCrystal() { return enabled(Setting.CRYSTAL_START); }

@@ -17,10 +17,10 @@ import static dev.cxebby.autohitcrystal.AutoHitCrystalSettings.Setting.*;
 
 abstract class AutoHitCrystalSettingsWidgets extends Screen {
     private static final List<Setting> SETUP = List.of(
-        HIT, RETURN, SWORD, TOTEM, CRYSTAL_START, OTHER,
+        HIT, HIT_CLICKS, RETURN, SWORD, TOTEM, CRYSTAL_START, OTHER,
         PREFER_BASE, CHECK_PLACE, SWITCH_DELAY, SWITCH_CHANCE, BASE_DELAY, BASE_CHANCE, LEFT_CLICK);
     private static final List<Setting> CYCLE = List.of(
-        CRYSTAL, SLIMES, PLACE_DELAY, PLACE_CHANCE, BREAK_DELAY, BREAK_CHANCE,
+        CRYSTAL, CRYSTAL_CLICKS, SLIMES, PLACE_DELAY, PLACE_CHANCE, BREAK_DELAY, BREAK_CHANCE,
         STOP_ON_KILL, DAMAGE_TICK, ANTI_WEAKNESS, PUNCH, PARTICLES);
 
     protected final Screen parent;

@@ -6,7 +6,7 @@
   "description": "I help you D-Tap your enemies.",
   "authors": ["Cxebby"],
   "contact": {
-    "sources": "https://github.com/cxebbxd-blip/auto-hit-crystal-cleaned-up"
+    "sources": "https://github.com/cxebbxd-blip/Auto-crystal"
   },
   "environment": "client",
   "mixins": [
