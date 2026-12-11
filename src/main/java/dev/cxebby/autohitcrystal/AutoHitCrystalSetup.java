@@ -18,10 +18,14 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
+import java.util.HashMap;
+import java.util.Map;
+
 final class AutoHitCrystalSetup {
     private static final int PLACEMENT_RETRY = 6;
-    private static final int CHANGE_BASE_TICKS = 5;
-    private static final int FIRST_CRYSTAL_GRACE = 12;
+    private static final int CHANGE_BASE_TICKS = 2;
+    private static final int FIRST_CRYSTAL_GRACE = 6;
+    private final Map<BlockPos, Long> retryBaseAfter = new HashMap<>();
     private BlockHitResult floorHit;
     private BlockPos floorCell;
     private BlockPos base;
@@ -63,6 +67,7 @@ final class AutoHitCrystalSetup {
     }
 
     boolean ready(AutoHitCrystalController session, AutoCrystalLoop crystals, Minecraft c, AutoHitCrystalSettings s, HitResult aim, long now) {
+        retryBaseAfter.values().removeIf(deadline -> deadline <= now);
         if (crystals.ownsSword()) return true;
         if (AutoHitCrystalController.slot(c, Items.END_CRYSTAL) < 0) {
             if (!inCrystalLoop) session.returnBorrowedObsidian(c);
@@ -94,7 +99,7 @@ final class AutoHitCrystalSetup {
                 boolean firstCrystal = builtHere && !crystals.sawCrystalAt(base);
                 BlockPos newCell = placement(c, hit).getClickedPos();
                 if (!heldOnNewFloor(now, newCell, firstCrystal)) return true;
-            } else if (now < nextPlace) {
+            } else if (retryBaseAfter.containsKey(base)) {
                 return inCrystalLoop;
             } else if (hit == null || !legalFloor(c, hit, s)) {
                 hit = visibleFoundation(c, base, aim, s);
@@ -114,10 +119,12 @@ final class AutoHitCrystalSetup {
             hit = visibleFoundation(c, floorCell, aim, s);
             if (hit == null) return false;
         }
-        if (!select(session, c, s, Items.OBSIDIAN, now) || now < nextPlace
+        if (!select(session, c, s, Items.OBSIDIAN, now) || now < nextPlace || retryBaseAfter.containsKey(floorCell)
                 || !AutoHitCrystalController.passes(s.basePlaceChancePercent())) return false;
         boolean conditionalUse = AutoHitCrystalUsePriority.hasItemUse(c, hit);
         int obsidianCount = c.player.getMainHandItem().getCount();
+        nextPlace = now + s.basePlaceDelayTicks();
+        retryBaseAfter.put(floorCell, now + PLACEMENT_RETRY);
         if (AutoHitCrystalPlatform.useOn(c, hit)) {
             if (conditionalUse && !AutoHitCrystalTargeting.validBase(c, floorCell)
                     && c.player.getMainHandItem().getCount() == obsidianCount) {
@@ -126,9 +133,6 @@ final class AutoHitCrystalSetup {
             }
             builtHere = true;
             base = floorCell;
-            nextPlace = now + Math.max(PLACEMENT_RETRY, s.basePlaceDelayTicks() + 1);
-        } else {
-            nextPlace = now + PLACEMENT_RETRY;
         }
         return false;
     }
@@ -200,7 +204,7 @@ final class AutoHitCrystalSetup {
         int slot = AutoHitCrystalController.slot(c, item);
         if (slot < 0 || now < nextSwitch || !AutoHitCrystalController.passes(s.switchChancePercent())) return false;
         session.select(c, slot);
-        nextSwitch = now + s.switchDelayTicks() + 1;
+        nextSwitch = now + s.switchDelayTicks();
         return false;
     }
 

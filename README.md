@@ -12,8 +12,8 @@ Choose the JAR for your Minecraft instance from the [latest release](https://git
 
 | Minecraft | Java | Release JAR | Optional Mod Menu |
 | --- | --- | --- | --- |
-| 1.21.11 | 21 | `auto-hit-crystal-2.1.1+mc1.21.11.jar` | 17.0.1 |
-| 26.3 | 25 | `auto-hit-crystal-2.1.1+mc26.3.jar` | 21.0.2 |
+| 1.21.11 | 21 | `auto-hit-crystal-2.1.2+mc1.21.11.jar` | 17.0.1 |
+| 26.3 | 25 | `auto-hit-crystal-2.1.2+mc26.3.jar` | 21.0.2 |
 
 1. Install Fabric Loader 0.20.1 or later for your Minecraft version.
 2. Close Minecraft. Replace any earlier copy of the mod in your instance’s `mods` folder with the single JAR for that instance.
@@ -33,6 +33,8 @@ For **Auto Crystal**, select end crystals and hold Use while aiming at a crystal
 | Auto Hit Crystal | Obsidian placement | 1 tick | 1–20 ticks |
 | Auto Crystal | Crystal placement | 1 tick | 1–20 ticks |
 | Auto Crystal | Crystal break | 1 tick | 1–20 ticks |
+
+With a one-tick delay, a hotbar switch, crystal placement or attack can repeat on the next eligible tick. When you aim away from the current base to set up another, Auto Hit Crystal waits for two consecutive ticks over usable floor. While the first crystal on a newly placed base is still pending, hold your aim on the new cell for six ticks.
 
 Each action also has a chance setting from 0% to 100%. All four default to 100%. Set an action’s chance to 0% to disable it. Item cooldowns, reach, collisions and server updates can add time between actions.
 

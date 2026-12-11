@@ -114,7 +114,7 @@ final class AutoCrystalLoop {
         lastItemBase = usingLastItem ? base.immutable() : null;
         lastItemCrystal = null;
         lastItemExpires = now + Math.max(60, 2 * retry);
-        nextPlace = now + s.placeDelayTicks() + 1;
+        nextPlace = now + s.placeDelayTicks();
         if (s.punchOnMiss()) AutoHitCrystalPunch.placementParticles(c, hit, s.particleChancePercent());
         return true;
     }
@@ -163,7 +163,7 @@ final class AutoCrystalLoop {
         if (!s.punchOnMiss() || now < nextBreak || !AutoHitCrystalController.passes(s.breakChancePercent())) return;
         if (aim instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 && AutoHitCrystalTargeting.isFire(c, hit.getBlockPos())) return;
-        if (AutoHitCrystalPunch.tryPunch(c, aim)) nextBreak = now + s.breakDelayTicks() + 1;
+        if (AutoHitCrystalPunch.tryPunch(c, aim)) nextBreak = now + s.breakDelayTicks();
     }
 
     private void attemptAttack(AutoHitCrystalController session, Minecraft c, AutoHitCrystalSettings s, Entity target, long now) {
@@ -199,7 +199,7 @@ final class AutoCrystalLoop {
     private void strike(Minecraft c, AutoHitCrystalSettings s, Entity target, long now) {
         c.gameMode.attack(c.player, target);
         AutoHitCrystalPlatform.swing(c);
-        nextBreak = now + s.breakDelayTicks() + 1;
+        nextBreak = now + s.breakDelayTicks();
         if (target instanceof EndCrystal crystal) {
             lastAttack = crystal;
             retryAttack = now + retryTicks(c);
